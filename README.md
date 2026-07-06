@@ -8,7 +8,7 @@
 
 不需要安裝任何套件或建置流程，純 HTML/CSS/JS，Clone 下來就能開啟。
 
-**線上示範：** https://air708e.mygo.tw （需使用支援 WebSerial 的瀏覽器，並自備 USB 連接的 AIR780E 模組）
+**線上示範：** https://air780e.mygo.tw/ （需使用支援 WebSerial 的瀏覽器，並自備 USB 連接的 AIR780E 模組）
 
 ## 功能
 
