@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AIR780E WebSerial 管理台</title>
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem("theme");
+          if (!theme) theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          document.documentElement.dataset.theme = theme;
+        } catch (error) { /* ignore */ }
+      })();
+    </script>
+    <link rel="stylesheet" href="./styles.css?v=20260706-13">
+  </head>
+  <body>
+    <svg aria-hidden="true" class="icon-sheet">
+      <symbol id="i-connect" viewBox="0 0 24 24">
+        <path d="M3.9 12a5 5 0 0 1 5-5h4v2h-4a3 3 0 0 0 0 6h4v2h-4a5 5 0 0 1-5-5Zm6.1 1v-2h4v2h-4Zm1-6h4a5 5 0 0 1 0 10h-4v-2h4a3 3 0 0 0 0-6h-4V7Z"/>
+      </symbol>
+      <symbol id="i-disconnect" viewBox="0 0 24 24">
+        <path d="m4.3 3 16.7 16.7-1.4 1.4-3.1-3.1H15v-2h-.5l-2-2H14v-4H10.5l-2-2H9V7h-1.5L2.9 4.4 4.3 3Zm4.6 12h2.1v2H9a5 5 0 0 1-5-5c0-1.2.4-2.3 1.1-3.1l1.4 1.4A3 3 0 0 0 8.9 15Zm6.2-6H13V7h2a5 5 0 0 1 4.6 6.9L18 12.3A3 3 0 0 0 15.1 9Z"/>
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24">
+        <path d="M17.7 6.3A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.3L13 11h8V3l-3.3 3.3Z"/>
+      </symbol>
+      <symbol id="i-send" viewBox="0 0 24 24">
+        <path d="M3 20V4l19 8L3 20Zm2-3 11.8-5L5 7v3.5l6 1.5-6 1.5V17Z"/>
+      </symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24">
+        <path d="M3 5h18v14H3V5Zm2 2v10h14V7H5Zm2.2 8.2 2.5-2.7-2.5-2.7 1.5-1.3 3.8 4-3.8 4-1.5-1.3ZM13 15h4v2h-4v-2Z"/>
+      </symbol>
+      <symbol id="i-dashboard" viewBox="0 0 24 24">
+        <path d="M4 13h7V4H4v9Zm0 7h7v-5H4v5Zm9 0h7v-9h-7v9Zm0-16v5h7V4h-7Z"/>
+      </symbol>
+      <symbol id="i-sim" viewBox="0 0 24 24">
+        <path d="M7 2h7l5 5v15H7V2Zm2 2v16h8V8h-4V4H9Zm1 8h2v2h-2v-2Zm3 0h2v2h-2v-2Zm-3 3h2v2h-2v-2Zm3 0h2v2h-2v-2Z"/>
+      </symbol>
+      <symbol id="i-cell" viewBox="0 0 24 24">
+        <path d="M12 4a4 4 0 0 0-2 7.5V22h4V11.5A4 4 0 0 0 12 4Zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM5.6 5.6 4.2 4.2a11 11 0 0 0 0 15.6l1.4-1.4a9 9 0 0 1 0-12.8Zm14.2-1.4-1.4 1.4a9 9 0 0 1 0 12.8l1.4 1.4a11 11 0 0 0 0-15.6ZM8.4 8.4 7 7a7 7 0 0 0 0 10l1.4-1.4a5 5 0 0 1 0-7.2Zm8.6-1.4-1.4 1.4a5 5 0 0 1 0 7.2L17 17a7 7 0 0 0 0-10Z"/>
+      </symbol>
+      <symbol id="i-usb" viewBox="0 0 24 24">
+        <path d="M15 7h2l-4-4-4 4h2v8.2A3 3 0 0 0 9 18v1a3 3 0 1 0 3-3 3 3 0 0 0 1 .2V9.8l3 2.2a3 3 0 1 0 1.2-1.6L15 8.8V7ZM6 9H4v4h4V9H6Zm0 2h.1-.1Zm12 2a1 1 0 1 1 0-2 1 1 0 0 1 0 2Zm-6 7a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/>
+      </symbol>
+      <symbol id="i-router" viewBox="0 0 24 24">
+        <path d="M4 13h16a2 2 0 0 1 2 2v5H2v-5a2 2 0 0 1 2-2Zm0 2v3h16v-3H4Zm2 1h2v1H6v-1Zm4 0h2v1h-2v-1ZM7.1 8.1 5.7 6.7a9 9 0 0 1 12.6 0l-1.4 1.4a7 7 0 0 0-9.8 0Zm2.8 2.8L8.5 9.5a5 5 0 0 1 7 0l-1.4 1.4a3 3 0 0 0-4.2 0Z"/>
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <path d="M10 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm0 2a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm5.3 8.9 4.4 4.4-1.4 1.4-4.4-4.4 1.4-1.4Z"/>
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <path d="M7 7V3h14v14h-4v4H3V7h4Zm2 0h8v8h2V5H9v2Zm-4 2v10h10V9H5Z"/>
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M11 4h2v8l3-3 1.4 1.4L12 15.8l-5.4-5.4L8 9l3 3V4ZM5 18h14v2H5v-2Z"/>
+      </symbol>
+      <symbol id="i-warning" viewBox="0 0 24 24">
+        <path d="M12 3 1.8 21h20.4L12 3Zm0 4.1L18.8 19H5.2L12 7.1ZM11 10h2v5h-2v-5Zm0 6h2v2h-2v-2Z"/>
+      </symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24">
+        <path d="m19.4 13.5.1-1.5-.1-1.5 2-1.5-2-3.5-2.4 1a7 7 0 0 0-2.6-1.5L14 2h-4l-.4 3a7 7 0 0 0-2.6 1.5l-2.4-1-2 3.5 2 1.5-.1 1.5.1 1.5-2 1.5 2 3.5 2.4-1a7 7 0 0 0 2.6 1.5l.4 3h4l.4-3a7 7 0 0 0 2.6-1.5l2.4 1 2-3.5-2-1.5ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/>
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <path d="M8 5v14l11-7L8 5Z"/>
+      </symbol>
+      <symbol id="i-sms" viewBox="0 0 24 24">
+        <path d="M2 4h20v14h-5.2L12 22l-4.8-4H2V4Zm2 2v10h3.9l4.1 3.4 4.1-3.4H20V6H4Zm3 2.5h10v2H7v-2Zm0 3.5h7v2H7v-2Z"/>
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a1 1 0 0 1 .9 1.6A7 7 0 0 0 19.4 12a1 1 0 0 1 1.6.8ZM12 5.1A7 7 0 1 0 18.9 12 9 9 0 0 1 12 5.1Z"/>
+      </symbol>
+    </svg>
+
+    <header class="top-app-bar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="icon"><use href="#i-router"></use></svg>
+        </div>
+        <div>
+          <h1>AIR780E WebSerial 管理台</h1>
+          <p>AT 狀態監控與 USB 網卡管理</p>
+        </div>
+      </div>
+      <div class="connection-strip">
+        <label class="field compact">
+          <span>Baud</span>
+          <select id="baudRate">
+            <option value="115200" selected>115200</option>
+            <option value="9600">9600</option>
+            <option value="57600">57600</option>
+            <option value="230400">230400</option>
+            <option value="460800">460800</option>
+            <option value="921600">921600</option>
+          </select>
+        </label>
+        <button id="connectButton" class="button filled">
+          <svg class="icon"><use href="#i-connect"></use></svg>
+          連線
+        </button>
+        <button id="disconnectButton" class="button outlined" disabled>
+          <svg class="icon"><use href="#i-disconnect"></use></svg>
+          斷線
+        </button>
+        <button id="terminalToggleButton" class="button tonal desktop-terminal-toggle" aria-expanded="true">
+          <svg class="icon"><use href="#i-terminal"></use></svg>
+          終端機
+        </button>
+        <button id="themeToggleButton" class="button outlined icon-only" aria-label="切換深淺色主題" title="切換深淺色主題">
+          <svg class="icon"><use href="#i-moon"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <section id="serialSupport" class="notice hidden">
+        <svg class="icon"><use href="#i-warning"></use></svg>
+        <div>
+          <strong>目前瀏覽器不支援 WebSerial。</strong>
+          <span>請用 Chrome 或 Edge，並以 localhost 或 HTTPS 開啟本工具。</span>
+        </div>
+      </section>
+
+      <section class="status-overview" aria-label="模組狀態">
+        <article class="status-card">
+          <span class="status-label">連線</span>
+          <strong id="serialState">未連線</strong>
+          <small id="serialDetail">等待選擇 USB AT 埠</small>
+        </article>
+        <article class="status-card">
+          <span class="status-label">模組</span>
+          <strong id="moduleModel">--</strong>
+          <small id="moduleVersion">--</small>
+        </article>
+        <article class="status-card">
+          <span class="status-label">SIM</span>
+          <strong id="simState">--</strong>
+          <small id="simId">ICCID --</small>
+        </article>
+        <article class="status-card">
+          <span class="status-label">訊號</span>
+          <strong id="signalLevel">--</strong>
+          <small id="signalDetail">RSSI / RSRP --</small>
+        </article>
+        <article class="status-card">
+          <span class="status-label">網路</span>
+          <strong id="networkState">--</strong>
+          <small id="operatorState">營運商 --</small>
+        </article>
+        <article class="status-card">
+          <span class="status-label">數據連線</span>
+          <strong id="pdpState">--</strong>
+          <small id="apnState">APN --</small>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <nav class="side-nav" aria-label="功能分頁">
+          <button class="nav-item active" data-tab="tabStatus">
+            <svg class="icon"><use href="#i-dashboard"></use></svg>
+            狀態
+          </button>
+          <button class="nav-item" data-tab="tabApn">
+            <svg class="icon"><use href="#i-sim"></use></svg>
+            APN
+          </button>
+          <button class="nav-item" data-tab="tabNetwork">
+            <svg class="icon"><use href="#i-cell"></use></svg>
+            接入
+          </button>
+          <button class="nav-item" data-tab="tabUsb">
+            <svg class="icon"><use href="#i-usb"></use></svg>
+            USB
+          </button>
+          <button class="nav-item" data-tab="tabSms">
+            <svg class="icon"><use href="#i-sms"></use></svg>
+            簡訊
+          </button>
+          <button class="nav-item" data-tab="tabCommands">
+            <svg class="icon"><use href="#i-search"></use></svg>
+            指令
+          </button>
+          <button class="nav-item mobile-terminal-nav" data-tab="terminalDock">
+            <svg class="icon"><use href="#i-terminal"></use></svg>
+            終端
+          </button>
+        </nav>
+
+        <div class="tab-panels">
+          <section id="tabStatus" class="tab-panel active">
+            <div class="panel-header">
+              <div>
+                <h2>模組狀況</h2>
+                <p>連線後會自動讀取一次，也可按「讀取全部」更新。</p>
+              </div>
+              <div class="actions">
+                <button id="refreshButton" class="button filled">
+                  <svg class="icon"><use href="#i-refresh"></use></svg>
+                  讀取全部
+                </button>
+              </div>
+            </div>
+
+            <div class="data-grid">
+              <div class="data-table">
+                <h3>基本資訊</h3>
+                <dl>
+                  <div><dt>製造商</dt><dd id="infoManufacturer">--</dd></div>
+                  <div><dt>型號</dt><dd id="infoModel">--</dd></div>
+                  <div><dt>韌體版本</dt><dd id="infoFirmware">--</dd></div>
+                  <div><dt>IMEI</dt><dd id="infoImei">--</dd></div>
+                  <div><dt>IMSI</dt><dd id="infoImsi">--</dd></div>
+                </dl>
+              </div>
+              <div class="data-table">
+                <h3>網路狀態</h3>
+                <dl>
+                  <div><dt>網路註冊<small>AT+CREG</small></dt><dd id="infoCreg">--</dd></div>
+                  <div><dt>LTE 註冊<small>AT+CEREG</small></dt><dd id="infoCereg">--</dd></div>
+                  <div><dt>資料附著<small>AT+CGATT</small></dt><dd id="infoAttach">--</dd></div>
+                  <div><dt>營運商<small>AT+COPS</small></dt><dd id="infoCops">--</dd></div>
+                  <div><dt>網路模式<small>AT^SYSCONFIG</small></dt><dd id="infoSysconfig">--</dd></div>
+                </dl>
+              </div>
+              <div class="data-table">
+                <h3>目前基地台</h3>
+                <dl>
+                  <div><dt>電信代碼<small>MCC / MNC</small></dt><dd id="cellPlmn">--</dd></div>
+                  <div><dt>漫遊</dt><dd id="cellRoaming">--</dd></div>
+                  <div><dt>頻段 / 頻點<small>Band / EARFCN</small></dt><dd id="cellBand">--</dd></div>
+                  <div><dt>基地台編號<small>Cell ID / PCI</small></dt><dd id="cellId">--</dd></div>
+                  <div><dt>訊號品質<small>RSRP / RSRQ</small></dt><dd id="cellSignal">--</dd></div>
+                </dl>
+              </div>
+              <div class="data-table">
+                <h3>USB 網卡</h3>
+                <dl>
+                  <div><dt>USB 模式</dt><dd id="usbMode">--</dd></div>
+                  <div><dt>VID / PID</dt><dd id="usbVidPid">--</dd></div>
+                  <div><dt>網卡開關<small>RNDIS / ECM</small></dt><dd id="rndisState">--</dd></div>
+                  <div><dt>Gateway</dt><dd id="routeIpState">--</dd></div>
+                  <div><dt>MAC</dt><dd id="macState">--</dd></div>
+                </dl>
+              </div>
+            </div>
+
+            <div class="status-log">
+              <div class="status-log-header">
+                <h3>UE 診斷摘要<small>AT+ECSTATUS</small></h3>
+                <button class="button text" data-command="AT+ECSTATUS">
+                  <svg class="icon"><use href="#i-refresh"></use></svg>
+                  更新
+                </button>
+              </div>
+              <pre id="ecStatus">尚未讀取</pre>
+            </div>
+          </section>
+
+          <section id="tabApn" class="tab-panel">
+            <div class="panel-header">
+              <div>
+                <h2>APN 與 PDP 管理</h2>
+              </div>
+              <div class="actions">
+                <button class="button filled" data-sequence="query-apn">
+                  <svg class="icon"><use href="#i-refresh"></use></svg>
+                  重新查詢
+                </button>
+              </div>
+            </div>
+
+            <div class="summary-grid">
+              <article class="summary-card">
+                <span>目前資料 APN</span>
+                <strong id="apnCurrent">--</strong>
+                <small id="apnCurrentNote">尚未查詢</small>
+              </article>
+              <article class="summary-card">
+                <span>資料 IP</span>
+                <strong id="apnIp">--</strong>
+                <small id="apnDns">DNS --</small>
+              </article>
+              <article class="summary-card">
+                <span>撥號 APN（帳密）</span>
+                <strong id="cpnetMode">--</strong>
+                <small id="cpnetNote">尚未查詢</small>
+              </article>
+              <article class="summary-card">
+                <span>內建 TCP/UDP APN</span>
+                <strong id="tcpApnState">--</strong>
+                <small id="tcpApnNote">尚未查詢</small>
+              </article>
+            </div>
+
+            <section class="panel-section">
+              <h3>APN 設定</h3>
+              <p>一般 SIM 卡不用設定；電信有提供 APN 資料時才需要填寫。</p>
+              <label class="field profile-select">
+                <span>從模組讀到的 APN 回填表單</span>
+                <select id="apnProfileSelect">
+                  <option value="">尚未讀取 APN</option>
+                </select>
+              </label>
+              <div class="form-grid">
+                <label class="field">
+                  <span>APN（存取點名稱）</span>
+                  <input id="apnName" autocomplete="off" placeholder="例如 internet">
+                </label>
+                <label class="field">
+                  <span>使用者名稱</span>
+                  <input id="apnUser" autocomplete="off" placeholder="一般留空">
+                </label>
+                <label class="field">
+                  <span>密碼</span>
+                  <input id="apnPassword" type="password" autocomplete="off" placeholder="一般留空">
+                </label>
+                <label class="field">
+                  <span>驗證類型</span>
+                  <select id="apnAuth">
+                    <option value="0">無（一般）</option>
+                    <option value="1">PAP</option>
+                    <option value="2">CHAP</option>
+                  </select>
+                </label>
+              </div>
+              <div class="button-row">
+                <button id="saveApnButton" class="button filled">
+                  <svg class="icon"><use href="#i-settings"></use></svg>
+                  儲存並套用
+                </button>
+              </div>
+              <details class="advanced-block">
+                <summary>進階：分開設定各用途 APN</summary>
+                <ul class="hint-list">
+                  <li><strong>上網 APN</strong>（<code>AT+CGDCONT</code>，CID 1）：USB 網卡上網用，改完要重啟才生效。</li>
+                  <li><strong>撥號 APN</strong>（<code>AT+CPNETAPN</code>，原廠稱「專網 APN」）：含帳密與驗證，寫入後立即生效。</li>
+                  <li><strong>內建 TCP/UDP APN</strong>（<code>AT+CSTT</code>）：只影響模組內建 TCP/UDP/Ping 測試，很少需要動。</li>
+                </ul>
+                <div class="form-grid">
+                  <label class="field">
+                    <span>CID</span>
+                    <input id="apnCid" type="number" min="1" max="15" value="1">
+                    <small>USB 上網通常用 CID 1</small>
+                  </label>
+                </div>
+                <div class="button-row">
+                  <button id="setCgdcButton" class="button tonal">
+                    <svg class="icon"><use href="#i-settings"></use></svg>
+                    只設上網 APN
+                  </button>
+                  <button id="setCpnetButton" class="button tonal">
+                    <svg class="icon"><use href="#i-settings"></use></svg>
+                    只設撥號 APN
+                  </button>
+                  <button id="setTcpApnButton" class="button tonal">
+                    <svg class="icon"><use href="#i-play"></use></svg>
+                    只設內建 TCP/UDP APN
+                  </button>
+                  <button class="button danger" data-command="AT+CFUN=1,1" data-confirm="會重啟模組或協議棧，序列埠可能短暫斷線。確定要送出 AT+CFUN=1,1？">
+                    <svg class="icon"><use href="#i-refresh"></use></svg>
+                    重啟生效
+                  </button>
+                </div>
+              </details>
+            </section>
+
+            <div class="data-table wide">
+              <h3>原始回報（最近 10 筆）</h3>
+              <pre id="apnSummary">尚未讀取</pre>
+            </div>
+          </section>
+
+          <section id="tabNetwork" class="tab-panel">
+            <div class="panel-header">
+              <div>
+                <h2>網路接入</h2>
+              </div>
+              <div class="actions">
+                <button class="button filled" data-sequence="query-network">
+                  <svg class="icon"><use href="#i-refresh"></use></svg>
+                  重新查詢
+                </button>
+              </div>
+            </div>
+
+            <div class="summary-grid">
+              <article class="summary-card">
+                <span>註冊狀態</span>
+                <strong id="registrationSummary">--</strong>
+                <small id="registrationHint">尚未查詢</small>
+              </article>
+              <article class="summary-card">
+                <span>目前營運商</span>
+                <strong id="operatorSummary">--</strong>
+                <small id="operatorHint">尚未查詢</small>
+              </article>
+              <article class="summary-card">
+                <span>目前基地台</span>
+                <strong id="cellSummary">--</strong>
+                <small id="cellHint">尚未查詢</small>
+              </article>
+              <article class="summary-card">
+                <span>漫遊設定</span>
+                <strong id="roamingSummary">--</strong>
+                <small id="roamingHint">尚未查詢</small>
+              </article>
+            </div>
+
+            <section class="panel-section">
+              <h3>選擇營運商</h3>
+              <p>平常保持「自動選網」；要鎖定特定電信才填代碼按「手動接入」。</p>
+              <div class="form-grid">
+                <label class="field">
+                  <span>營運商代碼（MCC+MNC）</span>
+                  <input id="operatorCode" inputmode="numeric" maxlength="6" placeholder="例如 46692" list="mccmncOptions">
+                  <small>台灣：46692 中華、46601 遠傳、46697 台灣大</small>
+                </label>
+                <label class="field">
+                  <span>接入技術</span>
+                  <select id="operatorAct">
+                    <option value="7">LTE / 4G（預設）</option>
+                    <option value="">不指定</option>
+                    <option value="0">GSM / 2G</option>
+                    <option value="2">UTRAN / 3G</option>
+                  </select>
+                </label>
+              </div>
+              <datalist id="mccmncOptions">
+                <option value="46692">中華電信</option>
+                <option value="46601">遠傳電信</option>
+                <option value="46697">台灣大哥大</option>
+                <option value="46605">GT 亞太電信</option>
+              </datalist>
+              <div class="button-row">
+                <button class="button tonal" data-command="AT+COPS=0">
+                  <svg class="icon"><use href="#i-play"></use></svg>
+                  自動選網
+                </button>
+                <button id="manualOperatorButton" class="button tonal">
+                  <svg class="icon"><use href="#i-cell"></use></svg>
+                  手動接入
+                </button>
+                <button class="button outlined" data-command="AT+COPS=?" data-timeout="180000">
+                  <svg class="icon"><use href="#i-search"></use></svg>
+                  掃描附近營運商
+                </button>
+                <button class="button danger" data-command="AT+COPS=2" data-confirm="AT+COPS=2 會退網並一直保持退網，直到按「自動選網」或「手動接入」才會恢復。確定？">
+                  <svg class="icon"><use href="#i-warning"></use></svg>
+                  退網
+                </button>
+              </div>
+            </section>
+
+            <section class="panel-section">
+              <h3>漫遊與網路模式</h3>
+              <p>用漫遊卡時把「漫遊」改成「允許」再套用，其餘維持「自動」即可。</p>
+              <div class="form-grid">
+                <label class="field">
+                  <span>網路模式</span>
+                  <select id="sysMode">
+                    <option value="2">自動（建議）</option>
+                    <option value="16">LTE + 3G + 2G</option>
+                    <option value="13">只用 GSM / 2G</option>
+                    <option value="14">只用 WCDMA / 3G</option>
+                    <option value="15">只用 TD-SCDMA / 3G</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>搜網順序</span>
+                  <select id="sysOrder">
+                    <option value="0">自動（建議）</option>
+                    <option value="3">先找 LTE</option>
+                    <option value="1">先找 GSM</option>
+                    <option value="2">先找 3G</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>漫遊</span>
+                  <select id="sysRoam">
+                    <option value="2">維持不變</option>
+                    <option value="1">允許漫遊</option>
+                    <option value="0">禁止漫遊</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>服務域</span>
+                  <select id="sysDomain">
+                    <option value="4">維持不變</option>
+                    <option value="3">語音 + 數據（ANY）</option>
+                    <option value="1">只要數據（PS）</option>
+                    <option value="2">CS + PS</option>
+                    <option value="0">只要語音（CS）</option>
+                  </select>
+                </label>
+              </div>
+              <div class="button-row">
+                <button id="applySysconfigButton" class="button filled">
+                  <svg class="icon"><use href="#i-settings"></use></svg>
+                  套用漫遊與網路模式
+                </button>
+              </div>
+            </section>
+
+            <section class="panel-section">
+              <h3>資料連線</h3>
+              <p>上不了網時可按「連上資料網路」重新附著。</p>
+              <div class="button-row">
+                <button class="button tonal" data-command="AT+CGATT=1">
+                  <svg class="icon"><use href="#i-play"></use></svg>
+                  連上資料網路
+                </button>
+                <button class="button danger" data-command="AT+CGATT=0" data-confirm="這會中斷封包資料網路（暫停上網），SIM 與語音註冊不受影響。確定要送出 AT+CGATT=0？">
+                  <svg class="icon"><use href="#i-warning"></use></svg>
+                  中斷資料網路
+                </button>
+              </div>
+            </section>
+
+            <section class="panel-section">
+              <h3>基地台診斷</h3>
+              <div class="button-row">
+                <button class="button tonal" data-command="AT+CCED=0,1">
+                  <svg class="icon"><use href="#i-cell"></use></svg>
+                  查目前基地台
+                </button>
+                <button class="button tonal" data-command="AT+CCED=0,2">
+                  <svg class="icon"><use href="#i-cell"></use></svg>
+                  查鄰近基地台
+                </button>
+                <button class="button tonal" data-command="AT+EEMGINFO?">
+                  <svg class="icon"><use href="#i-search"></use></svg>
+                  工程模式資訊
+                </button>
+              </div>
+              <div class="data-table wide">
+                <h3>鄰近基地台整理</h3>
+                <div id="neighborCells" class="neighbor-list">
+                  <p class="muted">尚未讀取。按「查鄰近基地台」或「工程模式資訊」後會整理在這裡。</p>
+                </div>
+              </div>
+              <div class="data-table wide">
+                <h3>原始回報（最近 10 筆）</h3>
+                <pre id="networkSummary">尚未讀取</pre>
+              </div>
+            </section>
+          </section>
+
+          <section id="tabUsb" class="tab-panel">
+            <div class="panel-header">
+              <div>
+                <h2>USB 網卡（RNDIS / ECM）</h2>
+                <p>RNDIS 給 Windows，ECM 給 Linux / macOS。</p>
+              </div>
+              <div class="actions">
+                <button class="button filled" data-sequence="query-usb">
+                  <svg class="icon"><use href="#i-refresh"></use></svg>
+                  重新查詢
+                </button>
+              </div>
+            </div>
+
+            <div class="summary-grid">
+              <article class="summary-card">
+                <span>USB 組態</span>
+                <strong id="usbModeSummary">--</strong>
+                <small id="usbModeHint">尚未查詢</small>
+              </article>
+              <article class="summary-card">
+                <span>網卡功能</span>
+                <strong id="usbNicSummary">--</strong>
+                <small id="usbNicHint">尚未查詢</small>
+              </article>
+              <article class="summary-card">
+                <span>USB ID</span>
+                <strong id="usbIdSummary">--</strong>
+                <small id="usbIdHint">尚未查詢</small>
+              </article>
+              <article class="summary-card">
+                <span>選用功能</span>
+                <strong id="usbOptionalSummary">--</strong>
+                <small id="usbOptionalHint">ROUTEIP / MAC 依韌體支援</small>
+              </article>
+            </div>
+
+            <section class="panel-section">
+              <h3>變更 USB 設定</h3>
+              <p>切換模式或重開 USB 後序列埠會短暫斷線，需重新按「連線」。</p>
+              <div class="form-grid">
+                <label class="field">
+                  <span>USB 模式</span>
+                  <select id="usbModeSelect">
+                    <option value="1">RNDIS 網卡（Windows）</option>
+                    <option value="2">ECM 網卡（Linux / macOS）</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>VID</span>
+                  <input id="usbVid" placeholder="可空白，例如 0x19d1">
+                </label>
+                <label class="field">
+                  <span>PID</span>
+                  <input id="usbPid" placeholder="可空白，例如 0x0001">
+                </label>
+                <label class="field">
+                  <span>網卡開關</span>
+                  <select id="rndisEnable">
+                    <option value="1">開啟</option>
+                    <option value="0">關閉</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Gateway IP</span>
+                  <input id="routeIp" inputmode="numeric" value="192.168.42.2">
+                  <small>限 192.168.X.2 格式</small>
+                </label>
+              </div>
+              <div class="button-row">
+                <button id="setUsbButton" class="button filled">
+                  <svg class="icon"><use href="#i-usb"></use></svg>
+                  設定 USB 模式
+                </button>
+                <button id="setRndisButton" class="button tonal">
+                  <svg class="icon"><use href="#i-router"></use></svg>
+                  設定網卡開關
+                </button>
+                <button id="setRouteIpButton" class="button tonal">
+                  <svg class="icon"><use href="#i-settings"></use></svg>
+                  設定 Gateway
+                </button>
+                <button class="button outlined" data-command="AT+MIFIMAC=R">
+                  <svg class="icon"><use href="#i-search"></use></svg>
+                  嘗試讀 MAC
+                </button>
+                <button class="button danger" data-command='AT+SYSNV=1,"ureboot",1' data-confirm="會重新打開 USB，序列埠會短暫斷線，需重新按「連線」。確定？">
+                  <svg class="icon"><use href="#i-refresh"></use></svg>
+                  重開 USB
+                </button>
+              </div>
+            </section>
+
+            <div class="data-table wide">
+              <h3>原始回報（最近 10 筆）</h3>
+              <pre id="usbSummary">尚未讀取</pre>
+            </div>
+          </section>
+
+          <section id="tabSms" class="tab-panel">
+            <div class="panel-header">
+              <div>
+                <h2>簡訊</h2>
+                <p>支援中英文；中文自動以 UCS2 編碼收發。</p>
+              </div>
+              <div class="actions">
+                <button class="button filled" data-sequence="query-sms">
+                  <svg class="icon"><use href="#i-refresh"></use></svg>
+                  重新查詢
+                </button>
+              </div>
+            </div>
+
+            <div class="summary-grid">
+              <article class="summary-card">
+                <span>儲存空間</span>
+                <strong id="smsStorage">--</strong>
+                <small id="smsStorageNote">尚未查詢</small>
+              </article>
+              <article class="summary-card">
+                <span>簡訊中心</span>
+                <strong id="smscState">--</strong>
+                <small>由 SIM 卡提供，通常不用改</small>
+              </article>
+            </div>
+
+            <section class="panel-section">
+              <h3>發送簡訊</h3>
+              <div class="form-grid">
+                <label class="field">
+                  <span>收件人號碼</span>
+                  <input id="smsNumber" inputmode="tel" autocomplete="off" placeholder="+886912345678 或 0912345678">
+                </label>
+              </div>
+              <label class="field sms-content">
+                <span>內容</span>
+                <textarea id="smsText" rows="3" placeholder="輸入簡訊內容"></textarea>
+                <small id="smsCounter">0 / 160 字</small>
+              </label>
+              <div class="button-row">
+                <button id="sendSmsButton" class="button filled">
+                  <svg class="icon"><use href="#i-send"></use></svg>
+                  發送簡訊
+                </button>
+              </div>
+            </section>
+
+            <section class="panel-section">
+              <h3>收件匣</h3>
+              <div id="smsList" class="sms-list">
+                <p class="muted">尚未讀取。按「重新查詢」載入簡訊。</p>
+              </div>
+              <div class="button-row">
+                <button id="smsDeleteAllButton" class="button danger">
+                  <svg class="icon"><use href="#i-warning"></use></svg>
+                  刪除所有簡訊
+                </button>
+              </div>
+            </section>
+          </section>
+
+          <section id="tabCommands" class="tab-panel">
+            <div class="panel-header">
+              <div>
+                <h2>常用 AT 指令庫</h2>
+                <p>▶ 送出、⧉ 複製；標「需確認」的指令會先跳確認。</p>
+              </div>
+              <label class="field search-field">
+                <span>搜尋</span>
+                <input id="commandSearch" placeholder="APN、COPS、USB、訊號">
+              </label>
+            </div>
+            <div id="commandLibrary" class="command-library" aria-live="polite"></div>
+          </section>
+        </div>
+
+        <aside id="terminalDock" class="terminal-dock" aria-label="AT 終端機">
+          <div class="terminal-header">
+            <div>
+              <h2>AT 終端機</h2>
+            </div>
+            <button id="terminalCloseButton" class="button text desktop-terminal-toggle" aria-label="關閉終端機">
+              關閉
+            </button>
+          </div>
+          <div class="terminal-actions">
+            <button id="copyLogButton" class="button tonal">
+              <svg class="icon"><use href="#i-copy"></use></svg>
+              複製
+            </button>
+            <button id="downloadLogButton" class="button tonal">
+              <svg class="icon"><use href="#i-download"></use></svg>
+              下載
+            </button>
+            <button id="clearLogButton" class="button outlined">
+              清空
+            </button>
+          </div>
+          <pre id="terminal" class="terminal" aria-live="polite"></pre>
+          <form id="terminalForm" class="terminal-form">
+            <label class="field terminal-input">
+              <span>Command</span>
+              <input id="terminalCommand" autocomplete="off" placeholder="AT+CSQ（↑ ↓ 叫回歷史指令）">
+            </label>
+            <button class="button filled" type="submit">
+              <svg class="icon"><use href="#i-send"></use></svg>
+              送出
+            </button>
+          </form>
+        </aside>
+      </section>
+    </main>
+
+    <div id="snackbar" class="snackbar" role="status" aria-live="polite"></div>
+    <script src="./app.js?v=20260706-14" defer></script>
+  </body>
+</html>
